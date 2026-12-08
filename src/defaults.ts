@@ -1,5 +1,8 @@
+import {escapeHTML} from './escapeHTML.js';
 import {formatValue} from './formatValue.js';
 import defaultStyle from './style.js';
+
+export {escapeHTML};
 
 const EL_ID = 'vg-tooltip-element';
 
@@ -91,15 +94,6 @@ export const DEFAULT_OPTIONS: Required<Options> = {
   anchor: 'cursor',
   position: ['top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'],
 };
-
-/**
- * Escape special HTML characters.
- *
- * @param value A value to convert to string and HTML-escape.
- */
-export function escapeHTML(value: any): string {
-  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-}
 
 export function createDefaultStyle(id: string): string {
   // Just in case this id comes from a user, ensure these is no security issues

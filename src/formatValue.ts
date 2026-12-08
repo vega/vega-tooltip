@@ -1,5 +1,7 @@
 import {isArray, isObject, isString} from 'vega-util';
 
+import {escapeHTML} from './escapeHTML.js';
+
 /**
  * Format the value to be shown in the tooltip.
  *
@@ -26,7 +28,7 @@ export function formatValue(
     }
 
     if (image) {
-      content += `<img src="${new URL(valueToHtml(image), baseURL || location.href).href}">`;
+      content += `<img src="${escapeHTML(new URL(String(image), baseURL || location.href).href)}">`;
     }
 
     const keys = Object.keys(rest);
