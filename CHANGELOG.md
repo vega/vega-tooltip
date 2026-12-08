@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/vega/vega-tooltip/compare/v1.1.0...v1.1.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* improve escaping logic ([3e5da3a](https://github.com/vega/vega-tooltip/commit/3e5da3a168350041fa5688416720b8a8f7879d43))
+
 # [1.1.0](https://github.com/vega/vega-tooltip/compare/v1.0.0...v1.1.0) (2025-09-18)
 
 
