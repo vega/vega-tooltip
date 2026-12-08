@@ -22,10 +22,17 @@ describe('special tooltip fields', () => {
         {titleKey: 'heading', imageKeys: ['photo', 'another']},
       ),
     ).toBe(
-      '<h2>&amp;&lt;title></h2><img src="https://example.org/poster.png"><img src="https://example.org/other.png">' +
+      '<h2>&amp;&lt;title&gt;</h2><img src="https://example.org/poster.png"><img src="https://example.org/other.png">' +
         '<table><tr><td class="key">title</td><td class="value">Movie</td></tr>' +
         '<tr><td class="key">image</td><td class="value">Poster</td></tr></table>',
     );
+  });
+
+  it.each([
+    ['https://example.org/image.png?a=1&b=2', 'https://example.org/image.png?a=1&amp;b=2'],
+    ['data:text/plain,"quoted"', 'data:text/plain,&quot;quoted&quot;'],
+  ])('escapes custom image URLs independently of the value formatter (%s)', (url, escaped) => {
+    expect(formatValue({photo: url}, String, 2, undefined, {imageKeys: ['photo']})).toBe(`<img src="${escaped}">`);
   });
 
   it('can disable both special fields and leaves the original object unchanged', () => {
@@ -51,7 +58,7 @@ describe('special tooltip fields', () => {
     expect(format({title: 'Movie'}, {titleKey: 'heading', imageKeys: ['photo']})).toBe(
       '<table><tr><td class="key">title</td><td class="value">Movie</td></tr></table>',
     );
-    expect(format(['a', '<b>'], {titleKey: null, imageKeys: []})).toBe('[a, &lt;b>]');
+    expect(format(['a', '<b>'], {titleKey: null, imageKeys: []})).toBe('[a, &lt;b&gt;]');
     expect(format(42, {titleKey: null, imageKeys: []})).toBe('42');
   });
 
