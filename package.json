@@ -74,11 +74,11 @@
     "typescript-eslint": "^8.58.0",
     "vega-datasets": "^3.2.1",
     "vega-embed": "^7.1.0",
-    "vega-typings": "^2.1.0",
     "vite": "^8.0.3",
     "vitest": "^5.0.3"
   },
   "dependencies": {
+    "vega-typings": "^2.1.0",
     "vega-util": "^2.1.0"
   }
 }
