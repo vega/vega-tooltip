@@ -25,7 +25,7 @@ export interface Options {
   id?: string;
 
   /**
-   * ID of the tooltip CSS style.
+   * An existing element with this ID suppresses the default styles.
    */
   styleId?: string;
 
