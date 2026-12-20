@@ -1,5 +1,19 @@
 # Changelog
 
+# [2.0.0](https://github.com/vega/vega-tooltip/compare/v1.1.1...v2.0.0) (2026-12-20)
+
+* feat!: adopt built-in tooltip stylesheets by default for strict CSP (#1235), closes [#1235](https://github.com/vega/vega-tooltip/issues/1235)
+
+### BREAKING CHANGES
+
+* On supporting browsers the handler no longer creates an element with styleId. Adopted styles follow page styles, so overrides may require more specific selectors.
+
+  * docs: describe how the handler installs and overrides styles
+
+  * refactor: use only constructed stylesheets for built-in tooltip styles
+
+  ---------
+
 ## [1.1.1](https://github.com/vega/vega-tooltip/compare/v1.1.0...v1.1.1) (2026-12-08)
 
 
