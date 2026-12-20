@@ -1,4 +1,4 @@
-import {Item} from 'vega-typings/types';
+import type {Item} from 'vega-typings';
 import {DEFAULT_OPTIONS, Handler} from '../src/index.js';
 import {expect, describe, it, beforeEach} from 'vitest';
 
@@ -19,7 +19,7 @@ describe('Handler', () => {
   it('applies the adopted stylesheet when showing and hiding a tooltip', () => {
     const handler = new Handler();
     const event = new MouseEvent('mousemove');
-    const item = {} as Item<any>;
+    const item = {} as Item;
 
     handler.call(handler, event, item, 'foo');
     const tooltip = document.getElementById(DEFAULT_OPTIONS.id)!;
@@ -38,7 +38,7 @@ describe('Handler', () => {
     const styles = document.styleSheets.length;
     const handler = new Handler();
 
-    handler.call(handler, new MouseEvent(''), {} as Item<any>, 'foo');
+    handler.call(handler, new MouseEvent(''), {} as Item, 'foo');
 
     expect(document.styleSheets).toHaveLength(styles);
     expect(document.querySelector(`#${DEFAULT_OPTIONS.id}`)).not.toBeNull();
@@ -58,7 +58,7 @@ describe('Handler', () => {
           formatTooltip: (value, sanitize) => `<div class='foo'>${sanitize(value)}</div>`,
         });
 
-        handler.call(handler, new MouseEvent(''), {} as Item<any>, 'bar');
+        handler.call(handler, new MouseEvent(''), {} as Item, 'bar');
 
         const tooltipEl = document.querySelector(`#${DEFAULT_OPTIONS.id}`);
 
