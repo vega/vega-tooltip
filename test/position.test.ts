@@ -7,11 +7,10 @@ import {
   mouseIsOnTooltip,
   tooltipIsInViewport,
 } from '../src/index.js';
-import {expect, describe, test} from 'vitest';
+import {beforeAll, expect, describe, test} from 'vitest';
+import {page} from 'vitest/browser';
 
-global.window = Object.create({});
-Object.defineProperty(window, 'innerWidth', {value: 500});
-Object.defineProperty(window, 'innerHeight', {value: 500});
+beforeAll(() => page.viewport(500, 500));
 
 const defaultTooltipBox = {width: 100, height: 100};
 const defaultMouseEvent = {clientX: 100, clientY: 100} as MouseEvent;
