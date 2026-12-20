@@ -3,25 +3,27 @@ import {TooltipHandler} from 'vega-typings';
 import {createDefaultStyle, DEFAULT_OPTIONS, Options} from './defaults.js';
 import {calculatePositionRelativeToCursor, calculatePositionRelativeToMark} from './position.js';
 
-/**
- * The default stylesheets adopted by the document, keyed by `styleId`.
- */
-const adoptedStyles = new Map<string, CSSStyleSheet>();
+// The generated CSS targets the tooltip element ID. Removed sheets can be collected.
+const tooltipIds = new WeakMap<CSSStyleSheet, string>();
 
-/**
- * Adopt the default styles once per `styleId`. A new `CSSStyleSheet` is not blocked by CSP, and
- * the `vega-tooltip` cascade layer lets unlayered page styles override it.
- */
-function addDefaultStyle(styleId: string, css: string) {
-  const existing = adoptedStyles.get(styleId);
-  if (existing && document.adoptedStyleSheets.includes(existing)) {
+function addDefaultStyle({id, styleId, useAdoptedStyleSheets}: Required<Options>) {
+  const sheets = document.adoptedStyleSheets;
+  if (document.getElementById(styleId) || sheets?.some((sheet) => tooltipIds.get(sheet) === id)) {
     return;
   }
 
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync(`@layer vega-tooltip {\n${css}}\n`);
-  adoptedStyles.set(styleId, sheet);
-  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  const css = createDefaultStyle(id);
+  if (useAdoptedStyleSheets && sheets && typeof globalThis.CSSStyleSheet?.prototype.replaceSync === 'function') {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    tooltipIds.set(sheet, id);
+    document.adoptedStyleSheets = [...sheets, sheet];
+  } else {
+    const style = document.createElement('style');
+    style.id = styleId;
+    style.textContent = css;
+    document.head.prepend(style);
+  }
 }
 
 /**
@@ -50,14 +52,13 @@ export class Handler {
    */
   constructor(options?: Options) {
     this.options = {...DEFAULT_OPTIONS, ...options};
-    const elementId = this.options.id;
     this.el = null;
 
     // bind this to call
     this.call = this.tooltipHandler.bind(this);
 
     if (!this.options.disableDefaultStyle) {
-      addDefaultStyle(this.options.styleId, createDefaultStyle(elementId));
+      addDefaultStyle(this.options);
     }
   }
 

@@ -30,7 +30,9 @@ A tooltip handler class. The constructor of this class takes only one argument `
 | :-------------- |:--------------:| :-------------- |
 | `options`       | [Options](#options) | Options to customize the tooltip. See [options](#options) for details. |
 
-When a tooltip is created, we automatically create a default stylesheet and attach it to the head. We also create a div element in the body that we the use for the tooltip.
+By default, the handler prepends a style element to the document head. It creates the tooltip element when it first displays a tooltip.
+
+If the page blocks inline styles, pass `{useAdoptedStyleSheets: true}` when creating the handler. This installs a constructed stylesheet once per tooltip element ID. Adopted sheets come after the page's style elements, so use a more specific selector such as `#vg-tooltip-element.vg-tooltip` to override them. Set the option consistently from the first handler on the page.
 
 The tooltip handler has the following methods.
 
@@ -59,8 +61,9 @@ var view = new vega.View(runtime)
 | `offsetX`       | Number         | The horizontal offset. |
 | `offsetY`       | Number         | The vertical offset. |
 | `id`            | String         | The ID of the tooltip element. The default name is `vg-tooltip-element`. |
-| `styleId`       | String         | The ID of the stylesheet. The default name is `vega-tooltip-style`. |
+| `styleId`       | String         | The ID of the inline style element. Defaults to `vega-tooltip-style`. An existing element with this ID suppresses style installation. |
 | `theme`         | String         | A color theme. <br>__Supported values:__ `"light"`, `"dark"`, or a custom name. <br>__Default value:__ `"light"` <br>To customize your own theme, create CSS for the `[THEME]-theme` class. |
+| `useAdoptedStyleSheets` | Boolean | Use a constructed stylesheet instead of a style element. Defaults to `false`. Falls back to a style element if adoption is unavailable. |
 | `disableDefaultStyle` | Boolean  | Disable the default style completely. |
 | `sanitize`      | Function       | Function to convert value to string, and sanitize the HTML. |
 | `maxDepth`      | Number         | The maximum recursion depth when printing objects in the tooltip. |
@@ -79,7 +82,8 @@ var DEFAULT_OPTIONS =
   styleId: 'vega-tooltip-style',
   theme: 'light',
   disableDefaultStyle: false,
-  sanitize: (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;'),
+  useAdoptedStyleSheets: false,
+  sanitize: vegaTooltip.escapeHTML,
   formatTooltip: vegaTooltip.formatValue,
   baseURL: ''
 };

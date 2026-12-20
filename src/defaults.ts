@@ -1,5 +1,8 @@
+import {escapeHTML} from './escapeHTML.js';
 import {formatValue} from './formatValue.js';
 import defaultStyle from './style.js';
+
+export {escapeHTML};
 
 const EL_ID = 'vg-tooltip-element';
 
@@ -22,9 +25,12 @@ export interface Options {
   id?: string;
 
   /**
-   * ID of the tooltip CSS style.
+   * ID of the tooltip style element when using inline styles.
    */
   styleId?: string;
+
+  /** Use a constructed stylesheet for the built-in styles instead of an inline style element. */
+  useAdoptedStyleSheets?: boolean;
 
   /**
    * The name of the theme. You can use the CSS class called [THEME]-theme to style the tooltips.
@@ -82,6 +88,7 @@ export const DEFAULT_OPTIONS: Required<Options> = {
   offsetY: 10,
   id: EL_ID,
   styleId: 'vega-tooltip-style',
+  useAdoptedStyleSheets: false,
   theme: 'light',
   disableDefaultStyle: false,
   sanitize: escapeHTML,
@@ -91,15 +98,6 @@ export const DEFAULT_OPTIONS: Required<Options> = {
   anchor: 'cursor',
   position: ['top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'],
 };
-
-/**
- * Escape special HTML characters.
- *
- * @param value A value to convert to string and HTML-escape.
- */
-export function escapeHTML(value: any): string {
-  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-}
 
 export function createDefaultStyle(id: string): string {
   // Just in case this id comes from a user, ensure these is no security issues

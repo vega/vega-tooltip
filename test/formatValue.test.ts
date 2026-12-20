@@ -11,7 +11,7 @@ describe('formatValue', () => {
     expect(fv(null)).toBe('null');
     expect(fv('')).toBe('');
     expect(fv(true)).toBe('true');
-    expect(fv('<html> & </html>')).toBe('&lt;html> &amp; &lt;/html>');
+    expect(fv('<html> & </html>')).toBe('&lt;html&gt; &amp; &lt;/html&gt;');
     expect(fv('1234567890')).toBe('1234567890');
     expect(fv('1234567890'.repeat(100))).toBe('1234567890'.repeat(100));
   });
@@ -31,17 +31,17 @@ describe('formatValue', () => {
         '<tr><td class="key">bar</td><td class="value">false</td></tr>' +
         '<tr><td class="key">nostr</td><td class="value"></td></tr>' +
         '<tr><td class="key">null</td><td class="value">null</td></tr>' +
-        '<tr><td class="key">html</td><td class="value">&amp;&lt;script></td></tr>' +
+        '<tr><td class="key">html</td><td class="value">&amp;&lt;script&gt;</td></tr>' +
         '</table>',
     );
 
     expect(fv({a: {b: [1, 2]}})).toBe(
-      '<table><tr><td class="key">a</td><td class="value">{"b":[1,2]}</td></tr></table>',
+      '<table><tr><td class="key">a</td><td class="value">{&quot;b&quot;:[1,2]}</td></tr></table>',
     );
 
     // title should not output table
     expect(fv({title: 'eh'})).toBe('<h2>eh</h2>');
-    expect(fv({title: '&<script>'})).toBe('<h2>&amp;&lt;script></h2>');
+    expect(fv({title: '&<script>'})).toBe('<h2>&amp;&lt;script&gt;</h2>');
 
     // title should not output table
     expect(fv({title: 'eh', foo: 42})).toBe(
@@ -51,7 +51,7 @@ describe('formatValue', () => {
     const recursive: any = {};
     recursive.foo = recursive;
     expect(fv(recursive)).toBe(
-      '<table><tr><td class="key">foo</td><td class="value">{"foo":"[Circular]"}</td></tr></table>',
+      '<table><tr><td class="key">foo</td><td class="value">{&quot;foo&quot;:&quot;[Circular]&quot;}</td></tr></table>',
     );
 
     const recursive2: any = {};
@@ -59,8 +59,23 @@ describe('formatValue', () => {
     expect(fv(recursive2)).toBe(
       '<table><tr>' +
         '<td class="key">foo</td>' +
-        '<td class="value">{"bar":{"foo":"[Circular]"},"a":42}</td>' +
+        '<td class="value">{&quot;bar&quot;:{&quot;foo&quot;:&quot;[Circular]&quot;},&quot;a&quot;:42}</td>' +
         '</tr></table>',
+    );
+  });
+
+  it('should handle images', () => {
+    expect(formatValue({image: 'img.png'}, escapeHTML, 2, 'https://example.com/charts/')).toBe(
+      '<img src="https://example.com/charts/img.png">',
+    );
+    expect(formatValue({image: 'https://example.com/img.png?a=1&b=2'}, escapeHTML, 2)).toBe(
+      '<img src="https://example.com/img.png?a=1&amp;b=2">',
+    );
+    expect(formatValue({image: 'data:text/plain,"quoted"'}, escapeHTML, 2)).toBe(
+      '<img src="data:text/plain,&quot;quoted&quot;">',
+    );
+    expect(formatValue({image: 'data:text/plain,"quoted"'}, (v) => String(v), 2)).toBe(
+      '<img src="data:text/plain,&quot;quoted&quot;">',
     );
   });
 
@@ -74,11 +89,11 @@ describe('formatValue', () => {
     expect(fv(['', ''])).toBe('[, ]'); // <--- FIXME: IS THIS WHAT WE WANT?
 
     expect(fv(['a', 'b'])).toBe('[a, b]');
-    expect(fv(['&<script>'])).toBe('[&amp;&lt;script>]');
-    expect(fv([{foo: '&<script>'}])).toBe('[{"foo":"&amp;&lt;script>"}]');
+    expect(fv(['&<script>'])).toBe('[&amp;&lt;script&gt;]');
+    expect(fv([{foo: '&<script>'}])).toBe('[{&quot;foo&quot;:&quot;&amp;&lt;script&gt;&quot;}]');
 
     expect(fv([{}, 'b'])).toBe('[{}, b]');
-    expect(fv([{foo: 42}, 'b'])).toBe('[{"foo":42}, b]');
+    expect(fv([{foo: 42}, 'b'])).toBe('[{&quot;foo&quot;:42}, b]');
   });
 });
 
