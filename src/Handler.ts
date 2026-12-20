@@ -3,6 +3,21 @@ import {TooltipHandler} from 'vega-typings';
 import {createDefaultStyle, DEFAULT_OPTIONS, Options} from './defaults.js';
 import {calculatePositionRelativeToCursor, calculatePositionRelativeToMark} from './position.js';
 
+// The generated CSS targets the tooltip element ID. Removed sheets can be collected.
+const tooltipIds = new WeakMap<CSSStyleSheet, string>();
+
+function addDefaultStyle({id, styleId}: Required<Options>) {
+  const sheets = document.adoptedStyleSheets;
+  if (!sheets || document.getElementById(styleId) || sheets.some((sheet) => tooltipIds.get(sheet) === id)) {
+    return;
+  }
+
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(createDefaultStyle(id));
+  tooltipIds.set(sheet, id);
+  document.adoptedStyleSheets = [...sheets, sheet];
+}
+
 /**
  * The tooltip handler class.
  */
@@ -29,24 +44,13 @@ export class Handler {
    */
   constructor(options?: Options) {
     this.options = {...DEFAULT_OPTIONS, ...options};
-    const elementId = this.options.id;
     this.el = null;
 
     // bind this to call
     this.call = this.tooltipHandler.bind(this);
 
-    // prepend a default stylesheet for tooltips to the head
-    if (!this.options.disableDefaultStyle && !document.getElementById(this.options.styleId)) {
-      const style = document.createElement('style');
-      style.setAttribute('id', this.options.styleId);
-      style.innerHTML = createDefaultStyle(elementId);
-
-      const head = document.head;
-      if (head.childNodes.length > 0) {
-        head.insertBefore(style, head.childNodes[0]);
-      } else {
-        head.appendChild(style);
-      }
+    if (!this.options.disableDefaultStyle) {
+      addDefaultStyle(this.options);
     }
   }
 
