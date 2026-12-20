@@ -25,12 +25,9 @@ export interface Options {
   id?: string;
 
   /**
-   * ID of the tooltip style element when using inline styles.
+   * An existing element with this ID suppresses the default styles. Also used for the fallback style element.
    */
   styleId?: string;
-
-  /** Use a constructed stylesheet for the built-in styles instead of an inline style element. */
-  useAdoptedStyleSheets?: boolean;
 
   /**
    * The name of the theme. You can use the CSS class called [THEME]-theme to style the tooltips.
@@ -88,7 +85,6 @@ export const DEFAULT_OPTIONS: Required<Options> = {
   offsetY: 10,
   id: EL_ID,
   styleId: 'vega-tooltip-style',
-  useAdoptedStyleSheets: false,
   theme: 'light',
   disableDefaultStyle: false,
   sanitize: escapeHTML,

@@ -6,14 +6,14 @@ import {calculatePositionRelativeToCursor, calculatePositionRelativeToMark} from
 // The generated CSS targets the tooltip element ID. Removed sheets can be collected.
 const tooltipIds = new WeakMap<CSSStyleSheet, string>();
 
-function addDefaultStyle({id, styleId, useAdoptedStyleSheets}: Required<Options>) {
+function addDefaultStyle({id, styleId}: Required<Options>) {
   const sheets = document.adoptedStyleSheets;
   if (document.getElementById(styleId) || sheets?.some((sheet) => tooltipIds.get(sheet) === id)) {
     return;
   }
 
   const css = createDefaultStyle(id);
-  if (useAdoptedStyleSheets && sheets && typeof globalThis.CSSStyleSheet?.prototype.replaceSync === 'function') {
+  if (sheets && typeof globalThis.CSSStyleSheet?.prototype.replaceSync === 'function') {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(css);
     tooltipIds.set(sheet, id);

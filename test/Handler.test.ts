@@ -12,7 +12,6 @@ describe('Handler', () => {
 
     expect(handler).toBeInstanceOf(Handler);
     expect(typeof handler.call).toBe('function');
-    expect(document.head.querySelector(`style#${DEFAULT_OPTIONS.styleId}`)).not.toBeNull();
   });
 
   it('renders tooltip element', () => {
@@ -55,12 +54,11 @@ describe('Handler', () => {
       const pageSheet = new CSSStyleSheet();
       Object.defineProperty(document, 'adoptedStyleSheets', {value: [pageSheet], configurable: true, writable: true});
       try {
-        const options = {useAdoptedStyleSheets: true};
-        new Handler({...options, disableDefaultStyle: true});
+        new Handler({disableDefaultStyle: true});
         expect(document.adoptedStyleSheets).toHaveLength(1);
-        new Handler(options);
-        new Handler(options);
-        new Handler({...options, id: 'other-tooltip'});
+        new Handler();
+        new Handler();
+        new Handler({id: 'other-tooltip'});
 
         const sheets = document.adoptedStyleSheets;
         expect(sheets).toHaveLength(3);
@@ -77,21 +75,14 @@ describe('Handler', () => {
       const style = document.createElement('style');
       style.id = DEFAULT_OPTIONS.styleId;
       document.head.append(style);
-      new Handler({useAdoptedStyleSheets: true});
+      new Handler();
       expect(document.head.querySelectorAll('style')).toHaveLength(1);
       expect(document.head.firstChild).toBe(style);
     });
 
-    it('falls back to a style element when adoption is unavailable', () => {
-      new Handler({useAdoptedStyleSheets: true, styleId: 'custom'});
-      expect(document.head.querySelector('style#custom')).not.toBeNull();
-    });
-
-    describe('styleId', () => {
-      it('adds a <style> element with the specified `id` to the document head', () => {
-        new Handler({styleId: 'foo'});
-        expect(document.head.querySelector('style#foo')).not.toBeNull();
-      });
+    it('uses styleId for the fallback when adoption is unavailable', () => {
+      new Handler({styleId: 'custom'});
+      expect(document.head.querySelector('style#custom')?.textContent).toContain('#vg-tooltip-element');
     });
   });
 });
