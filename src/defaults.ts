@@ -25,7 +25,7 @@ export interface Options {
   id?: string;
 
   /**
-   * An existing element with this ID suppresses the default styles. Also used for the fallback style element.
+   * An existing element with this ID suppresses the default styles.
    */
   styleId?: string;
 

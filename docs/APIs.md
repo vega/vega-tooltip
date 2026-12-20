@@ -30,7 +30,7 @@ A tooltip handler class. The constructor of this class takes only one argument `
 | :-------------- |:--------------:| :-------------- |
 | `options`       | [Options](#options) | Options to customize the tooltip. See [options](#options) for details. |
 
-The handler installs one constructed stylesheet per tooltip element ID. This works on pages that block inline styles. In browsers without stylesheet adoption, the handler adds a `<style>` element to the document head.
+The handler installs one constructed stylesheet per tooltip element ID. This works on pages that block inline styles.
 
 To override the default styles, use a more specific selector such as `#vg-tooltip-element.vg-tooltip`. Adopted stylesheets come after the page's style elements in the CSS cascade. To replace the default styles entirely, set `disableDefaultStyle: true` and load your own stylesheet.
 
@@ -61,7 +61,7 @@ var view = new vega.View(runtime)
 | `offsetX`       | Number         | The horizontal offset. |
 | `offsetY`       | Number         | The vertical offset. |
 | `id`            | String         | The ID of the tooltip element. The default name is `vg-tooltip-element`. |
-| `styleId`       | String         | If the page contains an element with this ID, the handler skips installing styles. The handler also uses this ID for the fallback `<style>` element. Defaults to `vega-tooltip-style`. |
+| `styleId`       | String         | If the page contains an element with this ID, the handler skips installing styles. Defaults to `vega-tooltip-style`. |
 | `theme`         | String         | A color theme. <br>__Supported values:__ `"light"`, `"dark"`, or a custom name. <br>__Default value:__ `"light"` <br>To customize your own theme, create CSS for the `[THEME]-theme` class. |
 | `disableDefaultStyle` | Boolean  | Disable the default style completely. |
 | `sanitize`      | Function       | Function to convert value to string, and sanitize the HTML. |

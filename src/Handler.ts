@@ -8,22 +8,14 @@ const tooltipIds = new WeakMap<CSSStyleSheet, string>();
 
 function addDefaultStyle({id, styleId}: Required<Options>) {
   const sheets = document.adoptedStyleSheets;
-  if (document.getElementById(styleId) || sheets?.some((sheet) => tooltipIds.get(sheet) === id)) {
+  if (!sheets || document.getElementById(styleId) || sheets.some((sheet) => tooltipIds.get(sheet) === id)) {
     return;
   }
 
-  const css = createDefaultStyle(id);
-  if (sheets && typeof globalThis.CSSStyleSheet?.prototype.replaceSync === 'function') {
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(css);
-    tooltipIds.set(sheet, id);
-    document.adoptedStyleSheets = [...sheets, sheet];
-  } else {
-    const style = document.createElement('style');
-    style.id = styleId;
-    style.textContent = css;
-    document.head.prepend(style);
-  }
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(createDefaultStyle(id));
+  tooltipIds.set(sheet, id);
+  document.adoptedStyleSheets = [...sheets, sheet];
 }
 
 /**
