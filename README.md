@@ -73,6 +73,10 @@ See the [API documentation](docs/APIs.md) for details.
 2. Then, type `npm run start`. This will build the library and start a web server.
 3. In your browser, navigate to `http://localhost:8000/`, where you can see various Vega-Lite and Vega visualizations with tooltip interaction.
 
+## Testing
+
+After `npm ci`, install headless Chromium with `npx playwright install --only-shell chromium`. Run the suite with `npm test`.
+
 ## Publishing
 
 To make a release, run `npm run release`. The update the website with `npm run deploy:gh`.
