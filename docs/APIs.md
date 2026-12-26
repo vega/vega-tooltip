@@ -89,9 +89,9 @@ var DEFAULT_OPTIONS =
 
 ## [Sanitize](#sanitize)
 
-Vega Tooltip escapes HTML content from the Vega spec before displaying it in the tooltip. This prevents problems with users executing unknown code in their browser.
+Vega Tooltip renders content from the Vega spec as text and DOM elements by default instead of assigning an HTML string. This works on pages that enforce Trusted Types and prevents interpreting tooltip values as markup.
 
-If you want to allow custom formatting, you may provide a custom sanitization function. For example, if you want to support Markdown, you could use [simple-markdown](https://github.com/Khan/simple-markdown).
+Custom `formatTooltip` or `sanitize` functions still use HTML strings. On pages that enforce Trusted Types, these custom functions require a compatible Trusted Types policy. If you want to allow custom formatting, you may provide a custom sanitization function. For example, if you want to support Markdown, you could use [simple-markdown](https://github.com/Khan/simple-markdown).
 
 ```js
 function markdown(md) {

@@ -7,7 +7,7 @@ import {Handler} from './Handler.js';
 const version = pkg.version;
 
 export * from './defaults.js';
-export * from './formatValue.js';
+export {formatValue, replacer, stringify} from './formatValue.js';
 export * from './position.js';
 export * from './Handler.js';
 export {version};
