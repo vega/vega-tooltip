@@ -64,6 +64,7 @@ var view = new vega.View(runtime)
 | `styleId`       | String         | If the page contains an element with this ID, the handler skips installing styles. Defaults to `vega-tooltip-style`. |
 | `theme`         | String         | A color theme. <br>__Supported values:__ `"light"`, `"dark"`, or a custom name. <br>__Default value:__ `"light"` <br>To customize your own theme, create CSS for the `[THEME]-theme` class. |
 | `disableDefaultStyle` | Boolean  | Disable the default style completely. |
+| `hideDelay`     | Number         | Time in milliseconds to keep the tooltip visible after the value becomes empty. Defaults to `0`. |
 | `sanitize`      | Function       | Function to convert value to string, and sanitize the HTML. |
 | `maxDepth`      | Number         | The maximum recursion depth when printing objects in the tooltip. |
 | `formatTooltip` | Function       | Function to specify custom HTML inside tooltip element. It is highly recommended to `sanitize` any data from `value` before returning an HTML string. |
@@ -81,6 +82,7 @@ var DEFAULT_OPTIONS =
   styleId: 'vega-tooltip-style',
   theme: 'light',
   disableDefaultStyle: false,
+  hideDelay: 0,
   sanitize: vegaTooltip.escapeHTML,
   formatTooltip: vegaTooltip.formatValue,
   baseURL: ''

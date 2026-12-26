@@ -42,13 +42,14 @@
 
       function renderCharts() {
         const anchor = document.getElementById('anchor-cursor').checked ? 'cursor' : 'mark';
+        const options = {anchor, hideDelay: 200};
 
-        addVgExample('specs/images.json', '#vis-images', {anchor});
-        addVgExample('specs/arc.json', '#vis-arc', {anchor});
-        addVgExample('specs/choropleth.json', '#vis-choropleth', {anchor});
-        addVgExample('specs/force.json', '#vis-force', {anchor, theme: 'dark'});
-        addVgExample('specs/heatmap.json', '#vis-heatmap', {anchor});
-        addVgExample('specs/voronoi.json', '#vis-voronoi', {anchor});
+        addVgExample('specs/images.json', '#vis-images', options);
+        addVgExample('specs/arc.json', '#vis-arc', options);
+        addVgExample('specs/choropleth.json', '#vis-choropleth', options);
+        addVgExample('specs/force.json', '#vis-force', {...options, theme: 'dark'});
+        addVgExample('specs/heatmap.json', '#vis-heatmap', options);
+        addVgExample('specs/voronoi.json', '#vis-voronoi', options);
       }
 
       // Initial render

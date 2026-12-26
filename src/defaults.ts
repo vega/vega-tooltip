@@ -42,6 +42,11 @@ export interface Options {
   disableDefaultStyle?: boolean;
 
   /**
+   * Time in milliseconds to keep the tooltip visible after the value becomes empty.
+   */
+  hideDelay?: number;
+
+  /**
    * HTML sanitizer function that removes dangerous HTML to prevent XSS.
    *
    * This should be a function from string to string. You may replace it with a formatter such as a markdown formatter.
@@ -87,6 +92,7 @@ export const DEFAULT_OPTIONS: Required<Options> = {
   styleId: 'vega-tooltip-style',
   theme: 'light',
   disableDefaultStyle: false,
+  hideDelay: 0,
   sanitize: escapeHTML,
   maxDepth: 2,
   formatTooltip: formatValue,
