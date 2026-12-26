@@ -1,6 +1,8 @@
 import {TooltipHandler} from 'vega-typings';
 
 import {createDefaultStyle, DEFAULT_OPTIONS, Options} from './defaults.js';
+import {escapeHTML} from './escapeHTML.js';
+import {formatValue, formatValueAsDOM} from './formatValue.js';
 import {calculatePositionRelativeToCursor, calculatePositionRelativeToMark} from './position.js';
 
 // The generated CSS targets the tooltip element ID. Removed sheets can be collected.
@@ -75,13 +77,19 @@ export class Handler {
       return;
     }
 
-    // set the tooltip content
-    this.el.innerHTML = this.options.formatTooltip(
-      value,
-      this.options.sanitize,
-      this.options.maxDepth,
-      this.options.baseURL,
-    );
+    // Use DOM text and elements for the built-in format; custom callbacks can still return HTML.
+    if (this.options.formatTooltip === formatValue && this.options.sanitize === escapeHTML) {
+      this.el.replaceChildren(
+        formatValueAsDOM(value, this.options.maxDepth, this.options.baseURL, this.el.ownerDocument),
+      );
+    } else {
+      this.el.innerHTML = this.options.formatTooltip(
+        value,
+        this.options.sanitize,
+        this.options.maxDepth,
+        this.options.baseURL,
+      );
+    }
 
     // make the tooltip visible
     this.el.classList.add('visible', `${this.options.theme}-theme`);

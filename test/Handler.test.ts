@@ -45,6 +45,59 @@ describe('Handler', () => {
     });
 
     describe('formatTooltip', () => {
+      it.each([
+        {name: 'text', value: '<img src=x onerror=alert(1)> &', html: '&lt;img src=x onerror=alert(1)&gt; &amp;'},
+        {
+          name: 'array',
+          value: [0, '<b>name</b>', {nested: true}],
+          html: '[0, &lt;b&gt;name&lt;/b&gt;, {"nested":true}]',
+        },
+        {name: 'empty object', value: {}, html: '{}'},
+        {name: 'undefined field', value: {missing: undefined}, html: '<table></table>'},
+        {
+          name: 'structured tooltip',
+          value: {
+            title: '<em>title</em>',
+            image: 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=',
+            '<key>': '<script>',
+            nested: {a: {b: 1}},
+          },
+          html:
+            '<h2>&lt;em&gt;title&lt;/em&gt;</h2><img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=">' +
+            '<table><tbody><tr><td class="key">&lt;key&gt;</td><td class="value">&lt;script&gt;</td></tr>' +
+            '<tr><td class="key">nested</td><td class="value">{"a":"[Object]"}</td></tr></tbody></table>',
+        },
+      ])('renders default $name without an HTML sink', ({value, html}) => {
+        const handler = new Handler({maxDepth: 0});
+        const event = new MouseEvent('');
+        const item = {} as Parameters<Handler['call']>[2];
+        handler.call(handler, event, item, 'previous');
+
+        const innerHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML')!;
+        Object.defineProperty(Element.prototype, 'innerHTML', {
+          ...innerHTML,
+          set() {
+            throw new TypeError('TrustedHTML required');
+          },
+        });
+        try {
+          handler.call(handler, event, item, value);
+        } finally {
+          Object.defineProperty(Element.prototype, 'innerHTML', innerHTML);
+        }
+
+        const tooltipEl = document.getElementById(DEFAULT_OPTIONS.id);
+        expect(tooltipEl?.innerHTML).toBe(html);
+      });
+
+      it('preserves HTML supplied by a custom sanitizer', () => {
+        const handler = new Handler({sanitize: (value) => `<strong>${String(value)}</strong>`});
+
+        handler.call(handler, new MouseEvent(''), {} as Parameters<Handler['call']>[2], 'custom value');
+
+        expect(document.getElementById(DEFAULT_OPTIONS.id)?.querySelector('strong')?.textContent).toBe('custom value');
+      });
+
       it('renders custom HTML returned by the supplied function', () => {
         const handler = new Handler({
           formatTooltip: (value, sanitize) => `<div class='foo'>${sanitize(value)}</div>`,
