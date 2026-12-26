@@ -4,7 +4,7 @@
 
 import {Item} from 'vega-typings/types';
 import {DEFAULT_OPTIONS, Handler} from '../src/index.js';
-import {expect, describe, it, beforeEach} from 'vitest';
+import {expect, describe, it, beforeEach, afterEach, vi} from 'vitest';
 
 describe('Handler', () => {
   it('instantiates a tooltip handler', () => {
@@ -56,6 +56,69 @@ describe('Handler', () => {
 
         expect(tooltipEl).not.toBeNull();
         expect(tooltipEl?.querySelector('.foo')?.textContent).toBe('bar');
+      });
+    });
+
+    describe('hideDelay', () => {
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      it('hides immediately by default', () => {
+        vi.useFakeTimers();
+        const handler = new Handler();
+
+        handler.call(handler, new MouseEvent(''), {} as Item<any>, 'bar');
+        handler.call(handler, new MouseEvent(''), {} as Item<any>, null);
+
+        const tooltipEl = document.querySelector(`#${DEFAULT_OPTIONS.id}`);
+        expect(tooltipEl?.classList.contains('visible')).toBe(false);
+      });
+
+      it('keeps the tooltip visible until the delay elapses', () => {
+        vi.useFakeTimers();
+        const handler = new Handler({hideDelay: 200});
+
+        handler.call(handler, new MouseEvent(''), {} as Item<any>, 'bar');
+        handler.call(handler, new MouseEvent(''), {} as Item<any>, null);
+
+        const tooltipEl = document.querySelector(`#${DEFAULT_OPTIONS.id}`);
+        expect(tooltipEl?.classList.contains('visible')).toBe(true);
+
+        vi.advanceTimersByTime(199);
+        expect(tooltipEl?.classList.contains('visible')).toBe(true);
+
+        vi.advanceTimersByTime(1);
+        expect(tooltipEl?.classList.contains('visible')).toBe(false);
+      });
+
+      it('does not restart the delay while the value remains empty', () => {
+        vi.useFakeTimers();
+        const handler = new Handler({hideDelay: 200});
+
+        handler.call(handler, new MouseEvent(''), {} as Item<any>, 'bar');
+        handler.call(handler, new MouseEvent(''), {} as Item<any>, null);
+        vi.advanceTimersByTime(100);
+        handler.call(handler, new MouseEvent(''), {} as Item<any>, null);
+        vi.advanceTimersByTime(100);
+
+        const tooltipEl = document.querySelector(`#${DEFAULT_OPTIONS.id}`);
+        expect(tooltipEl?.classList.contains('visible')).toBe(false);
+      });
+
+      it('cancels a pending hide when a new value arrives', () => {
+        vi.useFakeTimers();
+        const handler = new Handler({hideDelay: 200});
+
+        handler.call(handler, new MouseEvent(''), {} as Item<any>, 'bar');
+        handler.call(handler, new MouseEvent(''), {} as Item<any>, null);
+        vi.advanceTimersByTime(100);
+        handler.call(handler, new MouseEvent(''), {} as Item<any>, 'baz');
+        vi.advanceTimersByTime(200);
+
+        const tooltipEl = document.querySelector(`#${DEFAULT_OPTIONS.id}`);
+        expect(tooltipEl?.classList.contains('visible')).toBe(true);
+        expect(tooltipEl?.textContent).toBe('baz');
       });
     });
 

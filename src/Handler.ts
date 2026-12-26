@@ -38,6 +38,11 @@ export class Handler {
   private el: HTMLElement | null;
 
   /**
+   * Pending timeout for hiding the tooltip.
+   */
+  private hideTimeout: ReturnType<typeof setTimeout> | null;
+
+  /**
    * Create the tooltip handler and initialize the element and style.
    *
    * @param options Tooltip Options
@@ -45,6 +50,7 @@ export class Handler {
   constructor(options?: Options) {
     this.options = {...DEFAULT_OPTIONS, ...options};
     this.el = null;
+    this.hideTimeout = null;
 
     // bind this to call
     this.call = this.tooltipHandler.bind(this);
@@ -71,8 +77,23 @@ export class Handler {
 
     // hide tooltip for null, undefined, or empty string values
     if (value == null || value === '') {
-      this.el.classList.remove('visible', `${this.options.theme}-theme`);
+      if (this.options.hideDelay > 0 && this.el.classList.contains('visible')) {
+        if (this.hideTimeout === null) {
+          const el = this.el;
+          this.hideTimeout = setTimeout(() => {
+            this.hideTimeout = null;
+            el.classList.remove('visible', `${this.options.theme}-theme`);
+          }, this.options.hideDelay);
+        }
+      } else {
+        this.el.classList.remove('visible', `${this.options.theme}-theme`);
+      }
       return;
+    }
+
+    if (this.hideTimeout !== null) {
+      clearTimeout(this.hideTimeout);
+      this.hideTimeout = null;
     }
 
     // set the tooltip content

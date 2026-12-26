@@ -56,19 +56,20 @@
 
       function renderCharts() {
         const anchor = document.getElementById('anchor-cursor').checked ? 'cursor' : 'mark';
+        const options = {anchor, hideDelay: 200};
 
-        addVlExample('specs/histogram.json', '#vis-histogram', {anchor});
-        addVlExample('specs/scatter.json', '#vis-scatter', {anchor});
-        addVlExample('specs/bubble_multiple_aggregation.json', '#vis-bubble-multi-aggr', {anchor});
-        addVlExample('specs/trellis_barley.json', '#vis-trellis-barley', {anchor});
-        addVlExample('specs/scatter_binned.json', '#vis-scatter-binned', {anchor});
-        addVlExample('specs/bar.json', '#vis-bar', {anchor});
-        addVlExample('specs/stacked_bar_weather.json', '#vis-stacked-bar', {anchor});
-        addVlExample('specs/bar_layered_transparent.json', '#vis-layered-bar', {anchor});
-        addVlExample('specs/line_color.json', '#vis-color-line', {anchor});
-        addVlExample('specs/overlay_area_short.json', '#vis-overlay-area', {anchor});
+        addVlExample('specs/histogram.json', '#vis-histogram', options);
+        addVlExample('specs/scatter.json', '#vis-scatter', options);
+        addVlExample('specs/bubble_multiple_aggregation.json', '#vis-bubble-multi-aggr', options);
+        addVlExample('specs/trellis_barley.json', '#vis-trellis-barley', options);
+        addVlExample('specs/scatter_binned.json', '#vis-scatter-binned', options);
+        addVlExample('specs/bar.json', '#vis-bar', options);
+        addVlExample('specs/stacked_bar_weather.json', '#vis-stacked-bar', options);
+        addVlExample('specs/bar_layered_transparent.json', '#vis-layered-bar', options);
+        addVlExample('specs/line_color.json', '#vis-color-line', options);
+        addVlExample('specs/overlay_area_short.json', '#vis-overlay-area', options);
         addVlExample('specs/bar_format_tooltip.json', '#vis-bar-format-tooltip', {
-          anchor,
+          ...options,
           formatTooltip: (value, sanitize) => `The value of ${sanitize(value.a)} is ${sanitize(value.b)}`,
         });
       }
